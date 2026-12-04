@@ -58,15 +58,17 @@ Needs Node 22.18 or newer: the app is TypeScript that Node runs as it is, with n
 
 ## Deploy on Fly
 
-Edit `fly.toml` (the app name and the `[env]` values), then:
+Pick a name for the app (the site will be at `<name>.fly.dev`) and edit the `[env]` values in `fly.toml`, then:
 
 ```bash
-fly launch --copy-config --no-deploy
-fly secrets set NWC_URL='nostr+walletconnect://…' TELEGRAM_BOT_TOKEN='123:abc' TELEGRAM_CHAT_ID='-100…'
-fly deploy
+fly apps create <name>
+fly secrets set -a <name> NWC_URL='nostr+walletconnect://…' TELEGRAM_BOT_TOKEN='123:abc' TELEGRAM_CHAT_ID='-100…'
+fly deploy -a <name> --ha=false
 ```
 
-`fly.toml` lets Fly suspend the machine while nobody is on the site and wake it for the next visitor. Nothing runs in the background: the wallet is only asked while a payment page is open and checking, about every 5 to 10 seconds. More than one machine is fine.
+`-a <name>` takes the place of the `app` line in `fly.toml`.
+
+`fly.toml` lets Fly suspend the machine while nobody is on the site and wake it for the next visitor. Nothing runs in the background: the wallet is only asked while a payment page is open and checking, about every 5 to 10 seconds. `--ha=false` keeps it at one machine, which is enough; more than one also works, since the app keeps nothing in memory that an order depends on.
 
 ## How it works without a database
 
