@@ -2,7 +2,7 @@ import type { IncomingMessage, ServerResponse } from "node:http";
 import { createHash, randomBytes } from "node:crypto";
 import QRCode from "qrcode";
 import { Nip47WalletError } from "@getalby/sdk/nwc";
-import { homePage, orderPage, notFoundPage } from "./pages.ts";
+import { homePage, orderPage, notFoundPage, ICON_SVG } from "./pages.ts";
 import type { Config } from "./config.ts";
 import type { Telegram } from "./telegram.ts";
 import type { Wallet, WalletConnection } from "./wallet.ts";
@@ -99,6 +99,10 @@ export function createApp({ config, wallet, telegram, now = () => Date.now() }: 
 
       if (req.method === "GET" && pathname === "/") {
         return html(res, 200, homePage(config));
+      }
+
+      if (req.method === "GET" && pathname === "/icon.svg") {
+        return send(res, 200, "image/svg+xml", ICON_SVG, { "cache-control": "public, max-age=86400" });
       }
 
       if (req.method === "POST" && pathname === "/order") {

@@ -82,6 +82,10 @@ test("the front page shows the title and the price", async () => {
   const html = await (await app.get("/")).text();
   assert.match(html, /Test group/);
   assert.match(html, /Pay 21 sats to join/);
+
+  const icon = await app.get("/icon.svg");
+  assert.equal(icon.headers.get("content-type"), "image/svg+xml");
+  assert.match(await icon.text(), /^<svg/);
 });
 
 const walletState = async (id: string) => (await seller.client.lookupInvoice({ payment_hash: id })).state;
