@@ -1,0 +1,26 @@
+# Change `app` to your own name, and the [env] values to your page.
+# The wallet, the bot and the group are not here:
+# fly secrets set NWC_URL=... TELEGRAM_BOT_TOKEN=... TELEGRAM_CHAT_ID=...
+
+app = "nwc-telegram-paywall"
+
+[env]
+  PRICE_SATS = "1000"
+  PAGE_TITLE = "Join the group on Telegram"
+  PAGE_DESCRIPTION = "A short line about the group."
+  PAGE_IMAGE_URL = ""
+  PAGE_LINK_URL = ""
+  PAGE_LINK_TEXT = ""
+
+[http_service]
+  internal_port = 8080
+  force_https = true
+  # The machine is suspended when nobody is on the site and woken by the next
+  # visitor. The app keeps nothing in memory that an order depends on.
+  auto_stop_machines = "suspend"
+  auto_start_machines = true
+  min_machines_running = 0
+
+[[vm]]
+  size = "shared-cpu-1x"
+  memory = "256mb"
