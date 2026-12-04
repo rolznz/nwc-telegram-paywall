@@ -114,6 +114,13 @@ form { margin: 14px 0 0; }
 .waiting b { color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; }
 @keyframes pulse { 50% { opacity: .25; transform: scale(.8); } }
 
+dialog {
+  width: calc(100% - 48px); max-width: 340px; padding: 24px; border: 1px solid var(--line); border-radius: 20px;
+  background: var(--card); color: var(--text); text-align: center; box-shadow: 0 24px 48px -12px rgba(12, 18, 21, .35);
+}
+dialog::backdrop { background: rgba(12, 18, 21, .55); }
+dialog .button { margin-top: 20px; }
+
 .spinner {
   width: 30px; height: 30px; margin: 34px auto 16px; border-radius: 50%;
   border: 3px solid var(--raised); border-top-color: var(--text); animation: spin .8s linear infinite;
@@ -228,6 +235,10 @@ export function orderPage(config: Config, paymentHash: string): string {
       <button class="button quiet" id="copy" type="button">${ICONS.copy}<span>Copy invoice</span></button>
     </div>
     <div class="waiting"><span><i></i>Waiting for payment</span><b id="left"></b></div>
+    <dialog id="notice">
+      <p>Paying from this phone? Come back to this page once you've sent the payment. It only completes while this page is open.</p>
+      <button class="button" id="understood" type="button">Got it</button>
+    </dialog>
   </div>
 
   <div id="paid" hidden>
@@ -267,16 +278,31 @@ function showInvite(link) {
   $("invite").href = link;
   show("paid");
 }
+// On a phone, leaving for a wallet needs a yes first: the payment only completes back on
+// this page, and a phone stops the page while the wallet app is in front. A phone is a
+// touch screen whose short side is under 600 px; elsewhere the page stays open, so no notice.
+// Asked once; closing the notice without the button does nothing.
+const onPhone = matchMedia("(pointer: coarse)").matches && Math.min(screen.width, screen.height) < 600;
+let understood = !onPhone;
+function afterNotice(action) {
+  if (understood) return action();
+  $("understood").onclick = () => { understood = true; $("notice").close(); action(); };
+  $("notice").showModal();
+}
 function showPending(order) {
   if (!$("qr").firstChild) {
     $("qr").innerHTML = order.qr;
     $("qr").href = $("open").href = "lightning:" + order.invoice;
+    $("qr").onclick = $("open").onclick = (event) => {
+      event.preventDefault();
+      afterNotice(() => (location.href = "lightning:" + order.invoice));
+    };
     const label = $("copy").querySelector("span");
-    $("copy").onclick = async () => {
+    $("copy").onclick = () => afterNotice(async () => {
       await navigator.clipboard.writeText(order.invoice);
       label.textContent = "Copied";
       setTimeout(() => (label.textContent = "Copy invoice"), 1500);
-    };
+    });
     const tick = () => {
       const s = Math.max(0, order.expires_at - Math.floor(Date.now() / 1000));
       $("left").textContent = Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
