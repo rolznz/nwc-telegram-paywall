@@ -236,7 +236,7 @@ export function orderPage(config: Config, paymentHash: string): string {
     </div>
     <div class="waiting"><span><i></i>Waiting for payment</span><b id="left"></b></div>
     <dialog id="notice">
-      <p>Return here after paying: your wallet shows it as pending until you do.</p>
+      <p>Paying from this phone? Come back to this page once you've sent the payment. It only completes while this page is open.</p>
       <button class="button" id="understood" type="button">Got it</button>
     </dialog>
   </div>
@@ -278,9 +278,12 @@ function showInvite(link) {
   $("invite").href = link;
   show("paid");
 }
-// Leaving for a wallet needs a yes first: the payment only completes back on this page.
+// On a phone, leaving for a wallet needs a yes first: the payment only completes back on
+// this page, and a phone stops the page while the wallet app is in front. A phone is a
+// touch screen whose short side is under 600 px; elsewhere the page stays open, so no notice.
 // Asked once; closing the notice without the button does nothing.
-let understood = false;
+const onPhone = matchMedia("(pointer: coarse)").matches && Math.min(screen.width, screen.height) < 600;
+let understood = !onPhone;
 function afterNotice(action) {
   if (understood) return action();
   $("understood").onclick = () => { understood = true; $("notice").close(); action(); };
