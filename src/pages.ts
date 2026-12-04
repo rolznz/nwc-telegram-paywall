@@ -194,6 +194,7 @@ export function homePage(config: Config): string {
   <form method="post" action="/order">
     <button class="button" type="submit">Pay ${sats(config.priceSats)} to join</button>
   </form>
+  <p class="note">Payment is to stop spam only. Be wary of scammers.</p>
   <ol class="steps">
     <li>Pay the invoice with a Lightning wallet</li>
     <li>Get an invite link that works once</li>
