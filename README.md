@@ -6,6 +6,12 @@ A visitor sees your page, clicks the button, gets a Lightning invoice as a QR co
 
 There is no database, no admin panel and no account for the buyer. The app itself remembers nothing about an order: the wallet does. No invite link is made before the payment has arrived.
 
+| The page | The invoice | After payment |
+|---|---|---|
+| <img src="docs/front.png" width="250" alt="The front page: a picture, the title, the price and a pay button"> | <img src="docs/invoice.png" width="250" alt="The invoice as a QR code with a countdown"> | <img src="docs/paid.png" width="250" alt="Payment received, with a button that opens the invite in Telegram"> |
+
+The pictures are from a run with test wallets from [faucet.nwc.dev](https://faucet.nwc.dev). The pages follow the visitor's light or dark setting.
+
 ## What you need
 
 A wallet with NWC that supports hold invoices, such as [Alby Hub](https://getalby.com/alby-hub) or [Rizful](https://rizful.com) (the NWC methods `make_hold_invoice`, `settle_hold_invoice` and `lookup_invoice`). Give the app a connection that cannot pay, so it can never spend. You can test it with a wallet from [faucet.nwc.dev](https://faucet.nwc.dev).
@@ -42,8 +48,8 @@ Send any message in the group after adding the bot, then open `https://api.teleg
 | `TELEGRAM_CHAT_ID` | the group's id, a negative number; on Fly set it with the secrets, not in `fly.toml` |
 | `PRICE_SATS` | price of one invite, default `1000`; set `21` while trying it out |
 | `PAGE_TITLE` | the page's heading, also the invoice's description |
-| `PAGE_DESCRIPTION` | text under the heading (optional) |
-| `PAGE_IMAGE_URL` | a picture above the heading (optional) |
+| `PAGE_DESCRIPTION` | text under the heading, also shown when the page's link is shared (optional) |
+| `PAGE_IMAGE_URL` | a picture above the heading, also the preview picture when the link is shared (optional) |
 | `PAGE_LINK_URL`, `PAGE_LINK_TEXT` | a link at the bottom, such as your website (optional) |
 
 ## Run it locally
