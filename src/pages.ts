@@ -87,7 +87,8 @@ form { margin: 14px 0 0; }
 }
 
 .top { display: flex; align-items: center; gap: 10px; padding: 14px 20px; border-bottom: 1px solid var(--line); font-size: 14px; font-weight: 600; }
-.top img { flex: none; border-radius: 7px; }
+.telegram { flex: none; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: #2AABEE; color: #FFFFFF; }
+.telegram svg { width: 17px; height: 17px; margin-left: -1px; }
 .top span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .state { text-align: center; }
 .state .lede { margin-left: auto; margin-right: auto; max-width: 34ch; }
@@ -211,7 +212,7 @@ export function notFoundPage(config: Config, message: string): string {
 export function orderPage(config: Config, paymentHash: string): string {
   return layout(
     config,
-    `<header class="top"><img src="/icon.svg" alt="" width="28" height="28"><span>${esc(config.title)}</span></header>
+    `<header class="top"><i class="telegram">${ICONS.plane}</i><span>${esc(config.title)}</span></header>
 <div class="body state">
   <div id="loading">
     <div class="spinner"></div>
